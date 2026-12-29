@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kendali Layar — Web Controller Terenkripsi</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131a22;
+      --surface-high: #1b2430;
+      --border: #283444;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      display: inline-block;
+    }
+
+    .dot.online {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .dot.warn {
+      background: var(--warn);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--text-dim);
+    }
+
+    .badge.ok {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-high);
+      color: var(--text);
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-high);
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #3f5066;
+      background: #232f3e;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05140b;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1ea850;
+      border-color: #1ea850;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+    }
+
+    .stat-label {
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 19.5;
+      background: #05070a;
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    canvas#screenCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .empty-overlay.hidden {
+      display: none;
+    }
+
+    .nav-dock {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .power-dock {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .text-bar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-bar input {
+      flex: 1;
+    }
+
+    .msg {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      min-height: 1.2em;
+      word-break: break-word;
+    }
+
+    .msg.err {
+      color: #fca5a5;
+    }
+
+    .msg.ok {
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="connDot" class="dot"></span>
+      <span>Kendali Layar Web</span>
+    </div>
+    <div class="row" style="flex: 0 0 auto; gap: 8px;">
+      <span id="encBadge" class="badge">AES-256-GCM</span>
+      <span id="modeBadge" class="badge">Belum Terhubung</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-title">Koneksi &amp; Keamanan</div>
+
+      <div class="tabs">
+        <button id="tabCloud" class="tab-btn active" type="button">Relay Cloud</button>
+        <button id="tabLocal" class="tab-btn" type="button">Wi-Fi Lokal</button>
+      </div>
+
+      <div id="cloudBox" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row">
+          <button id="btnGoogleSignIn" type="button">Masuk Google</button>
+          <button id="btnGoogleSignOut" class="hidden" type="button">Keluar</button>
+        </div>
+        <div id="googleUserLabel" class="msg">Masuk dengan akun Google yang sama dengan HP.</div>
+      </div>
+
+      <div id="localBox" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+        <label>
+          Alamat Server HP
+          <input id="inputLocalUrl" type="url" placeholder="http://192.168.1.10:8765" />
+        </label>
+      </div>
+
+      <label>
+        Kode Perangkat
+        <input id="inputPairingCode" type="text" placeholder="Contoh: KDL-8492" autocomplete="off" />
+      </label>
+
+      <label>
+        Password Permanen
+        <input id="inputPassword" type="password" placeholder="Masukkan password perangkat" />
+      </label>
+
+      <div class="row">
+        <button id="btnConnect" class="btn-primary" type="button">Sambungkan</button>
+        <button id="btnDisconnect" class="btn-danger hidden" type="button">Putuskan</button>
+      </div>
+
+      <div id="statusMsg" class="msg">Siap menghubungkan perangkat.</div>
+
+      <div class="status-grid">
+        <div class="stat-box">
+          <span class="stat-label">Layar HP</span>
+          <span id="statScreen" class="stat-val">—</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Proyeksi</span>
+          <span id="statProj" class="stat-val">—</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Aksesibilitas</span>
+          <span id="statAcc" class="stat-val">—</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Bingkai</span>
+          <span id="statFps" class="stat-val">0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage-wrap">
+      <div class="phone-frame" id="phoneFrame">
+        <canvas id="screenCanvas" width="540" height="1170"></canvas>
+        <div id="emptyOverlay" class="empty-overlay">
+          <strong>Proyeksi Layar Menunggu</strong>
+          <span>Sambungkan perangkat dan pastikan izin proyeksi layar aktif di HP.</span>
+        </div>
+      </div>
+
+      <div class="nav-dock">
+        <button data-cmd="BACK" type="button" disabled class="ctrl-btn">Kembali</button>
+        <button data-cmd="HOME" type="button" disabled class="ctrl-btn">Beranda</button>
+        <button data-cmd="RECENTS" type="button" disabled class="ctrl-btn">Aplikasi</button>
+        <button data-cmd="NOTIFICATIONS" type="button" disabled class="ctrl-btn">Notifikasi</button>
+      </div>
+
+      <div class="power-dock">
+        <button data-cmd="WAKE_SCREEN" type="button" disabled class="ctrl-btn btn-primary">Nyalakan Layar</button>
+        <button data-cmd="LOCK_SCREEN" type="button" disabled class="ctrl-btn btn-warn">Matikan Layar</button>
+        <button data-cmd="POWER_DIALOG" type="button" disabled class="ctrl-btn btn-danger">Menu Daya</button>
+      </div>
+
+      <div class="text-bar">
+        <input id="inputRemoteText" type="text" placeholder="Ketik teks ke kolom aktif di HP..." disabled />
+        <button id="btnSendText" type="button" disabled>Kirim</button>
+      </div>
+    </section>
+  </main>
+
+  <script id="app-bootstrap" type="application/json">__BOOTSTRAP_JSON__</script>
+
+  <script type="module">
+    // --- Bootstrap Config ---
+    let bootstrap = {};
+    try {
+      const raw = document.getElementById("app-bootstrap").textContent.trim();
+      if (raw && !raw.startsWith("__BOOTSTRAP")) {
+        bootstrap = JSON.parse(raw);
+      }
+    } catch (_) {}
+
+    // --- Pure-JS Fallback Crypto (SHA-256, PBKDF2-HMAC-SHA256, AES-256-GCM) ---
+    // Used automatically when browser opens plain http://<LAN-IP> where crypto.subtle is restricted.
+    const FallbackCrypto = (() => {
+      const K256 = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      function sha256(msg) {
+        const l = msg.length;
+        const bitLenHi = Math.floor((l * 8) / 0x100000000);
+        const bitLenLo = (l * 8) >>> 0;
+        const paddedLen = ((l + 9 + 63) & ~63);
+        const buf = new Uint8Array(paddedLen);
+        buf.set(msg);
+        buf[l] = 0x80;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(paddedLen - 8, bitLenHi, false);
+        dv.setUint32(paddedLen - 4, bitLenLo, false);
+        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+        const W = new Uint32Array(64);
+        for (let off = 0; off < paddedLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+            const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+            W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K256[i] + W[i]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        const out = new Uint8Array(32);
+        const odv = new DataView(out.buffer);
+        for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i], false);
+        return out;
+      }
+      function hmacSha256(key, data) {
+        let k = key.length > 64 ? sha256(key) : key;
+        const ipad = new Uint8Array(64 + data.length);
+        const opad = new Uint8Array(64 + 32);
+        ipad.fill(0x36, 0, 64);
+        opad.fill(0x5c, 0, 64);
+        for (let i = 0; i < k.length; i++) {
+          ipad[i] ^= k[i];
+          opad[i] ^= k[i];
+        }
+        ipad.set(data, 64);
+        opad.set(sha256(ipad), 64);
+        return sha256(opad);
+      }
+      function pbkdf2Sha256(passwordBytes, saltBytes, iterations, dkLen) {
+        const blocks = Math.ceil(dkLen / 32);
+        const out = new Uint8Array(blocks * 32);
+        const blockSalt = new Uint8Array(saltBytes.length + 4);
+        blockSalt.set(saltBytes);
+        for (let b = 1; b <= blocks; b++) {
+          blockSalt[saltBytes.length] = (b >>> 24) & 0xff;
+          blockSalt[saltBytes.length + 1] = (b >>> 16) & 0xff;
+          blockSalt[saltBytes.length + 2] = (b >>> 8) & 0xff;
+          blockSalt[saltBytes.length + 3] = b & 0xff;
+          let u = hmacSha256(passwordBytes, blockSalt);
+          const t = new Uint8Array(u);
+          for (let i = 1; i < iterations; i++) {
+            u = hmacSha256(passwordBytes, u);
+            for (let j = 0; j < 32; j++) t[j] ^= u[j];
+          }
+          out.set(t, (b - 1) * 32);
+        }
+        return out.slice(0, dkLen);
+      }
+      // AES-256 block cipher
+      const SBOX = new Uint8Array([
+        0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+        0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+        0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+        0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+        0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+        0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+        0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+        0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+        0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+        0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+        0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+        0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+        0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+        0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+        0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+        0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+      ]);
+      const RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+      const xtime = (x) => ((x << 1) ^ ((x & 0x80) ? 0x1b : 0)) & 0xff;
+      function expandKey256(key) {
+        const rk = new Uint8Array(240);
+        rk.set(key);
+        let bytes = 32, rconIdx = 0;
+        const temp = new Uint8Array(4);
+        while (bytes < 240) {
+          for (let i = 0; i < 4; i++) temp[i] = rk[bytes - 4 + i];
+          if (bytes % 32 === 0) {
+            const t0 = temp[0];
+            temp[0] = SBOX[temp[1]] ^ RCON[rconIdx++];
+            temp[1] = SBOX[temp[2]];
+            temp[2] = SBOX[temp[3]];
+            temp[3] = SBOX[t0];
+          } else if (bytes % 32 === 16) {
+            for (let i = 0; i < 4; i++) temp[i] = SBOX[temp[i]];
+          }
+          for (let i = 0; i < 4; i++) {
+            rk[bytes] = rk[bytes - 32] ^ temp[i];
+            bytes++;
+          }
+        }
+        return rk;
+      }
+      function aesEncryptBlock(block, rk) {
+        const s = new Uint8Array(block);
+        for (let i = 0; i < 16; i++) s[i] ^= rk[i];
+        for (let r = 1; r <= 14; r++) {
+          for (let i = 0; i < 16; i++) s[i] = SBOX[s[i]];
+          // ShiftRows
+          let t = s[1]; s[1]=s[5]; s[5]=s[9]; s[9]=s[13]; s[13]=t;
+          t = s[2]; s[2]=s[10]; s[10]=t; t = s[6]; s[6]=s[14]; s[14]=t;
+          t = s[15]; s[15]=s[11]; s[11]=s[7]; s[7]=s[3]; s[3]=t;
+          if (r < 14) {
+            for (let c = 0; c < 4; c++) {
+              const i = c * 4;
+              const a0=s[i], a1=s[i+1], a2=s[i+2], a3=s[i+3];
+              const u = a0^a1^a2^a3;
+              s[i] ^= u ^ xtime(a0^a1);
+              s[i+1] ^= u ^ xtime(a1^a2);
+              s[i+2] ^= u ^ xtime(a2^a3);
+              s[i+3] ^= u ^ xtime(a3^a0);
+            }
+          }
+          const off = r * 16;
+          for (let i = 0; i < 16; i++) s[i] ^= rk[off + i];
+        }
+        return s;
+      }
+      function gfMul(X, Y) {
+        const Z = new Uint8Array(16);
+        const V = new Uint8Array(Y);
+        for (let i = 0; i < 128; i++) {
+          if ((X[i >> 3] >>> (7 - (i & 7))) & 1) {
+            for (let j = 0; j < 16; j++) Z[j] ^= V[j];
+          }
+          const lsb = V[15] & 1;
+          for (let j = 15; j > 0; j--) V[j] = (V[j] >>> 1) | ((V[j-1] & 1) << 7);
+          V[0] >>>= 1;
+          if (lsb) V[0] ^= 0xe1;
+        }
+        return Z;
+      }
+      function ghash(H, ciphertext) {
+        let Y = new Uint8Array(16);
+        for (let off = 0; off < ciphertext.length; off += 16) {
+          const blk = new Uint8Array(16);
+          blk.set(ciphertext.subarray(off, Math.min(off + 16, ciphertext.length)));
+          for (let j = 0; j < 16; j++) Y[j] ^= blk[j];
+          Y = gfMul(Y, H);
+        }
+        const lenBlk = new Uint8Array(16);
+        const dv = new DataView(lenBlk.buffer);
+        const bits = ciphertext.length * 8;
+        dv.setUint32(8, Math.floor(bits / 0x100000000), false);
+        dv.setUint32(12, bits >>> 0, false);
+        for (let j = 0; j < 16; j++) Y[j] ^= lenBlk[j];
+        return gfMul(Y, H);
+      }
+      function inc32(ctr) {
+        const c = new Uint8Array(ctr);
+        for (let i = 15; i >= 12; i--) {
+          c[i] = (c[i] + 1) & 0xff;
+          if (c[i] !== 0) break;
+        }
+        return c;
+      }
+      function gcmEncrypt(rk, iv, plain) {
+        const H = aesEncryptBlock(new Uint8Array(16), rk);
+        const J0 = new Uint8Array(16);
+        J0.set(iv, 0); J0[15] = 1;
+        let ctr = inc32(J0);
+        const ct = new Uint8Array(plain.length);
+        for (let off = 0; off < plain.length; off += 16) {
+          const ks = aesEncryptBlock(ctr, rk);
+          const end = Math.min(16, plain.length - off);
+          for (let j = 0; j < end; j++) ct[off + j] = plain[off + j] ^ ks[j];
+          ctr = inc32(ctr);
+        }
+        const s = ghash(H, ct);
+        const eJ0 = aesEncryptBlock(J0, rk);
+        const tag = new Uint8Array(16);
+        for (let j = 0; j < 16; j++) tag[j] = s[j] ^ eJ0[j];
+        const out = new Uint8Array(ct.length + 16);
+        out.set(ct, 0); out.set(tag, ct.length);
+        return out;
+      }
+      function gcmDecrypt(rk, iv, ctWithTag) {
+        if (ctWithTag.length < 16) throw new Error("Ciphertext terlalu pendek");
+        const ct = ctWithTag.subarray(0, ctWithTag.length - 16);
+        const tag = ctWithTag.subarray(ctWithTag.length - 16);
+        const H = aesEncryptBlock(new Uint8Array(16), rk);
+        const J0 = new Uint8Array(16);
+        J0.set(iv, 0); J0[15] = 1;
+        const s = ghash(H, ct);
+        const eJ0 = aesEncryptBlock(J0, rk);
+        let diff = 0;
+        for (let j = 0; j < 16; j++) diff |= (s[j] ^ eJ0[j] ^ tag[j]);
+        if (diff !== 0) throw new Error("Autentikasi GCM gagal (password salah)");
+        let ctr = inc32(J0);
+        const plain = new Uint8Array(ct.length);
+        for (let off = 0; off < ct.length; off += 16) {
+          const ks = aesEncryptBlock(ctr, rk);
+          const end = Math.min(16, ct.length - off);
+          for (let j = 0; j < end; j++) plain[off + j] = ct[off + j] ^ ks[j];
+          ctr = inc32(ctr);
+        }
+        return plain;
+      }
+      return { pbkdf2Sha256, expandKey256, gcmEncrypt, gcmDecrypt };
+    })();
+
+    // --- Unified Crypto Layer ---
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function randomBytes(len) {
+      const b = new Uint8Array(len);
+      window.crypto.getRandomValues(b);
+      return b;
+    }
+
+    async function deriveSessionKey(password, kdfSaltB64, pairingCode) {
+      const saltBytes = b64ToBytes(kdfSaltB64);
+      const suffix = enc.encode(":" + pairingCode);
+      const combinedSalt = new Uint8Array(saltBytes.length + suffix.length);
+      combinedSalt.set(saltBytes, 0);
+      combinedSalt.set(suffix, saltBytes.length);
+
+      if (window.crypto && window.crypto.subtle) {
+        const base = await window.crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+        const key = await window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: combinedSalt, iterations: 100000, hash: "SHA-256" },
+          base,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+        return { mode: "webcrypto", key };
+      } else {
+        const raw = FallbackCrypto.pbkdf2Sha256(enc.encode(password), combinedSalt, 100000, 32);
+        return { mode: "fallback", rk: FallbackCrypto.expandKey256(raw) };
+      }
+    }
+
+    async function encryptPayload(sessionKey, plainBytes) {
+      const iv = randomBytes(12);
+      if (sessionKey.mode === "webcrypto") {
+        const ct = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, sessionKey.key, plainBytes);
+        return { iv: bytesToB64(iv), payload: bytesToB64(new Uint8Array(ct)) };
+      } else {
+        const ct = FallbackCrypto.gcmEncrypt(sessionKey.rk, iv, plainBytes);
+        return { iv: bytesToB64(iv), payload: bytesToB64(ct) };
+      }
+    }
+
+    async function decryptPayload(sessionKey, ivB64, payloadB64) {
+      const iv = b64ToBytes(ivB64);
+      const ct = b64ToBytes(payloadB64);
+      if (sessionKey.mode === "webcrypto") {
+        const pt = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, sessionKey.key, ct);
+        return new Uint8Array(pt);
+      } else {
+        return FallbackCrypto.gcmDecrypt(sessionKey.rk, iv, ct);
+      }
+    }
+
+    // --- DOM Refs ---
+    const tabCloud = document.getElementById("tabCloud");
+    const tabLocal = document.getElementById("tabLocal");
+    const cloudBox = document.getElementById("cloudBox");
+    const localBox = document.getElementById("localBox");
+    const btnGoogleSignIn = document.getElementById("btnGoogleSignIn");
+    const btnGoogleSignOut = document.getElementById("btnGoogleSignOut");
+    const googleUserLabel = document.getElementById("googleUserLabel");
+    const inputLocalUrl = document.getElementById("inputLocalUrl");
+    const inputPairingCode = document.getElementById("inputPairingCode");
+    const inputPassword = document.getElementById("inputPassword");
+    const btnConnect = document.getElementById("btnConnect");
+    const btnDisconnect = document.getElementById("btnDisconnect");
+    const statusMsg = document.getElementById("statusMsg");
+    const connDot = document.getElementById("connDot");
+    const modeBadge = document.getElementById("modeBadge");
+    const statScreen = document.getElementById("statScreen");
+    const statProj = document.getElementById("statProj");
+    const statAcc = document.getElementById("statAcc");
+    const statFps = document.getElementById("statFps");
+    const canvas = document.getElementById("screenCanvas");
+    const ctx = canvas.getContext("2d");
+    const emptyOverlay = document.getElementById("emptyOverlay");
+    const phoneFrame = document.getElementById("phoneFrame");
+    const ctrlBtns = Array.from(document.querySelectorAll(".ctrl-btn"));
+    const inputRemoteText = document.getElementById("inputRemoteText");
+    const btnSendText = document.getElementById("btnSendText");
+
+    // Prefill defaults
+    if (bootstrap.pairingCode) inputPairingCode.value = bootstrap.pairingCode;
+    if (window.location.protocol.startsWith("http")) {
+      inputLocalUrl.value = window.location.origin;
+    }
+
+    let transport = "cloud";
+    let sessionKey = null;
+    let connected = false;
+    let activeDeviceId = bootstrap.deviceId || "";
+    let localTimer = null;
+    let cloudUnsubDevice = null;
+    let cloudUnsubFrame = null;
+    let lastSeq = -1;
+    let frameCount = 0;
+
+    // Firebase runtime refs (lazy loaded)
+    let fb = null;
+    let fbUser = null;
+
+    function setMsg(text, type = "") {
+      statusMsg.textContent = text;
+      statusMsg.className = "msg" + (type ? " " + type : "");
+    }
+
+    function setControlsEnabled(enabled) {
+      ctrlBtns.forEach((b) => (b.disabled = !enabled));
+      inputRemoteText.disabled = !enabled;
+      btnSendText.disabled = !enabled;
+      btnDisconnect.classList.toggle("hidden", !enabled);
+      btnConnect.classList.toggle("hidden", enabled);
+    }
+
+    function switchTab(next) {
+      if (connected) disconnect();
+      transport = next;
+      tabCloud.classList.toggle("active", next === "cloud");
+      tabLocal.classList.toggle("active", next === "local");
+      cloudBox.classList.toggle("hidden", next !== "cloud");
+      localBox.classList.toggle("hidden", next !== "local");
+    }
+
+    tabCloud.addEventListener("click", () => switchTab("cloud"));
+    tabLocal.addEventListener("click", () => switchTab("local"));
+
+    // Auto-select local tab if loaded directly from phone HTTP server
+    if (window.location.hostname && /^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname)) {
+      switchTab("local");
+    }
+
+    async function ensureFirebaseLoaded() {
+      if (fb) return fb;
+      if (!bootstrap.apiKey || !bootstrap.projectId || !bootstrap.appId) {
+        throw new Error("Konfigurasi Firebase belum tersedia di file web ini. Ekspor ulang dari aplikasi HP.");
+      }
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+      ]);
+      const app = appMod.initializeApp({
+        apiKey: bootstrap.apiKey,
+        authDomain: bootstrap.authDomain || (bootstrap.projectId + ".firebaseapp.com"),
+        projectId: bootstrap.projectId,
+        appId: bootstrap.appId
+      });
+      const auth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app, bootstrap.databaseId);
+      fb = { app, auth, db, authMod, fsMod };
+      authMod.onAuthStateChanged(auth, (user) => {
+        fbUser = user;
+        if (user) {
+          googleUserLabel.textContent = "Masuk sebagai: " + (user.email || user.uid);
+          btnGoogleSignIn.classList.add("hidden");
+          btnGoogleSignOut.classList.remove("hidden");
+        } else {
+          googleUserLabel.textContent = "Masuk dengan akun Google yang sama dengan HP.";
+          btnGoogleSignIn.classList.remove("hidden");
+          btnGoogleSignOut.classList.add("hidden");
+        }
+      });
+      return fb;
+    }
+
+    btnGoogleSignIn.addEventListener("click", async () => {
+      try {
+        setMsg("Membuka login Google...");
+        const f = await ensureFirebaseLoaded();
+        const provider = new f.authMod.GoogleAuthProvider();
+        await f.authMod.signInWithPopup(f.auth, provider);
+        setMsg("Login Google berhasil. Masukkan password permanen lalu sambungkan.", "ok");
+      } catch (e) {
+        setMsg("Login Google gagal: " + (e.message || e), "err");
+      }
+    });
+
+    btnGoogleSignOut.addEventListener("click", async () => {
+      if (connected) disconnect();
+      if (fb) await fb.authMod.signOut(fb.auth);
+    });
+
+    async function verifyAndSetKey(info, password, pairingCode) {
+      if (!info || !info.kdfSalt || !info.authVerifier) {
+        throw new Error("Perangkat belum mengatur password permanen di aplikasi HP.");
+      }
+      const key = await deriveSessionKey(password, info.kdfSalt, pairingCode);
+      const parts = info.authVerifier.split(":");
+      if (parts.length !== 2) throw new Error("Verifier perangkat tidak valid.");
+      const plainBytes = await decryptPayload(key, parts[0], parts[1]);
+      const plainText = dec.decode(plainBytes);
+      if (plainText !== "KENDALI_LAYAR_VERIFIED_V1:" + pairingCode) {
+        throw new Error("Password atau kode perangkat tidak cocok.");
+      }
+      sessionKey = key;
+    }
+
+    function updateDeviceStats(info) {
+      statScreen.textContent = info.screenOn ? "Menyala" : "Mati / Terkunci";
+      statProj.textContent = info.projectionActive ? "Aktif" : "Siaga";
+      statAcc.textContent = info.accessibilityActive ? "Aktif" : "Nonaktif";
+      if (info.screenWidth && info.screenHeight) {
+        phoneFrame.style.aspectRatio = info.screenWidth + " / " + info.screenHeight;
+      }
+    }
+
+    async function renderEncryptedFrame(frameObj) {
+      if (!frameObj || !frameObj.payload || !frameObj.iv || !sessionKey) return;
+      if (frameObj.seq === lastSeq) return;
+      lastSeq = frameObj.seq;
+      try {
+        const jpegBytes = await decryptPayload(sessionKey, frameObj.iv, frameObj.payload);
+        const blob = new Blob([jpegBytes], { type: "image/jpeg" });
+        const bmp = await createImageBitmap(blob);
+        if (canvas.width !== bmp.width || canvas.height !== bmp.height) {
+          canvas.width = bmp.width;
+          canvas.height = bmp.height;
+        }
+        ctx.drawImage(bmp, 0, 0);
+        bmp.close();
+        emptyOverlay.classList.add("hidden");
+        frameCount += 1;
+        statFps.textContent = String(frameCount);
+      } catch (e) {
+        console.warn("Gagal dekripsi frame:", e);
+      }
+    }
+
+    async function connect() {
+      const pairingCode = inputPairingCode.value.trim().toUpperCase();
+      const password = inputPassword.value;
+      if (!pairingCode || !password) {
+        setMsg("Isi kode perangkat dan password permanen.", "err");
+        return;
+      }
+      btnConnect.disabled = true;
+      try {
+        setMsg("Memverifikasi kunci enkripsi...");
+        if (transport === "local") {
+          const baseUrl = inputLocalUrl.value.trim().replace(/\/+$/, "");
+          if (!baseUrl) throw new Error("Alamat server lokal harus diisi.");
+          const res = await fetch(baseUrl + "/api/info", { cache: "no-store" });
+          if (!res.ok) throw new Error("Gagal menghubungi server HP.");
+          const info = await res.json();
+          if (info.pairingCode && info.pairingCode !== pairingCode) {
+            throw new Error("Kode perangkat tidak sesuai dengan HP tujuan.");
+          }
+          await verifyAndSetKey(info, password, pairingCode);
+          activeDeviceId = info.deviceId || activeDeviceId;
+          updateDeviceStats(info);
+          connected = true;
+          setControlsEnabled(true);
+          connDot.className = "dot online";
+          modeBadge.textContent = "Wi-Fi Lokal";
+          modeBadge.className = "badge ok";
+          setMsg("Terhubung langsung & terenkripsi AES-256-GCM.", "ok");
+
+          localTimer = setInterval(async () => {
+            if (!connected) return;
+            try {
+              const [fRes, iRes] = await Promise.all([
+                fetch(baseUrl + "/api/frame", { cache: "no-store" }),
+                fetch(baseUrl + "/api/info", { cache: "no-store" })
+              ]);
+              if (iRes.ok) updateDeviceStats(await iRes.json());
+              if (fRes.ok) await renderEncryptedFrame(await fRes.json());
+            } catch (_) {}
+          }, 220);
+        } else {
+          const f = await ensureFirebaseLoaded();
+          if (!fbUser) {
+            throw new Error("Klik 'Masuk Google' terlebih dahulu untuk Cloud Relay.");
+          }
+          const uid = fbUser.uid;
+          const devicesCol = f.fsMod.collection(f.db, "users", uid, "devices");
+          const q = f.fsMod.query(devicesCol, f.fsMod.where("pairingCode", "==", pairingCode));
+          const snap = await f.fsMod.getDocs(q);
+          if (snap.empty) {
+            throw new Error("Perangkat dengan kode " + pairingCode + " tidak ditemukan di akun ini.");
+          }
+          const devDoc = snap.docs[0];
+          const info = devDoc.data();
+          await verifyAndSetKey(info, password, pairingCode);
+          activeDeviceId = devDoc.id;
+          updateDeviceStats(info);
+          connected = true;
+          setControlsEnabled(true);
+          connDot.className = "dot online";
+          modeBadge.textContent = "Cloud Relay";
+          modeBadge.className = "badge ok";
+          setMsg("Terhubung melalui Cloud Relay & terenkripsi AES-256-GCM.", "ok");
+
+          cloudUnsubDevice = f.fsMod.onSnapshot(
+            f.fsMod.doc(f.db, "users", uid, "devices", activeDeviceId),
+            (d) => { if (d.exists()) updateDeviceStats(d.data()); }
+          );
+          cloudUnsubFrame = f.fsMod.onSnapshot(
+            f.fsMod.doc(f.db, "users", uid, "devices", activeDeviceId, "relay", "frame"),
+            (d) => { if (d.exists()) renderEncryptedFrame(d.data()); }
+          );
+        }
+      } catch (e) {
+        setMsg(e.message || String(e), "err");
+        disconnect();
+      } finally {
+        btnConnect.disabled = false;
+      }
+    }
+
+    function disconnect() {
+      connected = false;
+      sessionKey = null;
+      lastSeq = -1;
+      if (localTimer) {
+        clearInterval(localTimer);
+        localTimer = null;
+      }
+      if (cloudUnsubDevice) { cloudUnsubDevice(); cloudUnsubDevice = null; }
+      if (cloudUnsubFrame) { cloudUnsubFrame(); cloudUnsubFrame = null; }
+      setControlsEnabled(false);
+      connDot.className = "dot";
+      modeBadge.textContent = "Terputus";
+      modeBadge.className = "badge";
+    }
+
+    btnConnect.addEventListener("click", connect);
+    btnDisconnect.addEventListener("click", () => {
+      disconnect();
+      setMsg("Koneksi diputus.");
+    });
+
+    async function sendCommand(cmd) {
+      if (!connected || !sessionKey) return;
+      const packetObj = Object.assign({}, cmd, {
+        ts: Date.now(),
+        nonce: bytesToB64(randomBytes(12))
+      });
+      const encrypted = await encryptPayload(sessionKey, enc.encode(JSON.stringify(packetObj)));
+
+      if (transport === "local") {
+        const baseUrl = inputLocalUrl.value.trim().replace(/\/+$/, "");
+        await fetch(baseUrl + "/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(encrypted)
+        });
+      } else if (fb && fbUser && activeDeviceId) {
+        const cmdsCol = fb.fsMod.collection(fb.db, "users", fbUser.uid, "devices", activeDeviceId, "commands");
+        await fb.fsMod.addDoc(cmdsCol, {
+          userId: fbUser.uid,
+          iv: encrypted.iv,
+          payload: encrypted.payload,
+          status: "pending",
+          createdAt: fb.fsMod.serverTimestamp(),
+          updatedAt: fb.fsMod.serverTimestamp()
+        });
+      }
+    }
+
+    ctrlBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-cmd");
+        if (type) sendCommand({ type });
+      });
+    });
+
+    btnSendText.addEventListener("click", async () => {
+      const text = inputRemoteText.value;
+      if (!text) return;
+      await sendCommand({ type: "TYPE_TEXT", text });
+      inputRemoteText.value = "";
+    });
+
+    // --- Interactive Pointer Tracking (Tap, Long Press, Swipe/Drag) ---
+    let dragState = null;
+
+    function getNormalizedCoords(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+      return { x, y };
+    }
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      if (!connected) return;
+      canvas.setPointerCapture(ev.pointerId);
+      const pt = getNormalizedCoords(ev);
+      dragState = { x1: pt.x, y1: pt.y, startMs: performance.now(), px1: ev.clientX, py1: ev.clientY };
+    });
+
+    canvas.addEventListener("pointerup", (ev) => {
+      if (!dragState || !connected) return;
+      const pt = getNormalizedCoords(ev);
+      const elapsed = Math.round(performance.now() - dragState.startMs);
+      const dist = Math.hypot(ev.clientX - dragState.px1, ev.clientY - dragState.py1);
+
+      if (dist >= 12) {
+        sendCommand({
+          type: "SWIPE",
+          x: dragState.x1,
+          y: dragState.y1,
+          x2: pt.x,
+          y2: pt.y,
+          durationMs: Math.max(120, Math.min(2000, elapsed))
+        });
+      } else if (elapsed >= 420) {
+        sendCommand({
+          type: "LONG_PRESS",
+          x: pt.x,
+          y: pt.y,
+          durationMs: Math.max(550, Math.min(1800, elapsed))
+        });
+      } else {
+        sendCommand({ type: "TAP", x: pt.x, y: pt.y, durationMs: 60 });
+      }
+      dragState = null;
+    });
+
+    canvas.addEventListener("pointercancel", () => {
+      dragState = null;
+    });
+  </script>
+</body>
+</html>

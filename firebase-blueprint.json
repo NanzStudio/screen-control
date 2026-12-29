@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "RemoteDevice": {
+      "title": "RemoteDevice",
+      "description": "Registered Android host device with permanent pairing code and PBKDF2/AES-GCM verifier.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Human-readable device model name."
+        },
+        "pairingCode": {
+          "type": "string",
+          "description": "Permanent alphanumeric pairing code for remote connection."
+        },
+        "kdfSalt": {
+          "type": "string",
+          "description": "Base64-encoded PBKDF2 salt."
+        },
+        "authVerifier": {
+          "type": "string",
+          "description": "AES-256-GCM encrypted verification token proving password knowledge."
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the background relay service is currently listening."
+        },
+        "screenOn": {
+          "type": "boolean",
+          "description": "Whether the device display is currently awake."
+        },
+        "projectionActive": {
+          "type": "boolean",
+          "description": "Whether screen capture projection is active."
+        },
+        "accessibilityActive": {
+          "type": "boolean",
+          "description": "Whether accessibility remote gesture service is enabled."
+        },
+        "screenWidth": {
+          "type": "integer",
+          "description": "Device screen width in pixels."
+        },
+        "screenHeight": {
+          "type": "integer",
+          "description": "Device screen height in pixels."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when device was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "userId",
+        "deviceName",
+        "pairingCode",
+        "kdfSalt",
+        "authVerifier",
+        "online",
+        "screenOn",
+        "projectionActive",
+        "accessibilityActive",
+        "screenWidth",
+        "screenHeight",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RelayFrame": {
+      "title": "RelayFrame",
+      "description": "Latest AES-256-GCM encrypted JPEG screen frame.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "seq": {
+          "type": "integer",
+          "description": "Monotonically increasing frame sequence number."
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64-encoded 12-byte AES-GCM IV."
+        },
+        "payload": {
+          "type": "string",
+          "description": "Base64-encoded AES-GCM ciphertext of JPEG image bytes."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Encoded frame width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Encoded frame height in pixels."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when frame was published."
+        }
+      },
+      "required": [
+        "userId",
+        "seq",
+        "iv",
+        "payload",
+        "width",
+        "height",
+        "updatedAt"
+      ]
+    },
+    "RemoteCommand": {
+      "title": "RemoteCommand",
+      "description": "Encrypted remote control command queued from the web controller.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64-encoded 12-byte AES-GCM IV."
+        },
+        "payload": {
+          "type": "string",
+          "description": "Base64-encoded AES-GCM ciphertext of JSON command payload."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "executed", "failed"],
+          "description": "Execution status of the command."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when command was sent."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when command status changed."
+        }
+      },
+      "required": [
+        "userId",
+        "iv",
+        "payload",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/RemoteDevice" },
+      "description": "User-owned remote control host devices."
+    },
+    "/users/{userId}/devices/{deviceId}/relay/{relayId}": {
+      "schema": { "$ref": "#/entities/RelayFrame" },
+      "description": "Live encrypted screen frame relay slot."
+    },
+    "/users/{userId}/devices/{deviceId}/commands/{commandId}": {
+      "schema": { "$ref": "#/entities/RemoteCommand" },
+      "description": "Encrypted command queue executed by the Android host."
+    }
+  }
+}

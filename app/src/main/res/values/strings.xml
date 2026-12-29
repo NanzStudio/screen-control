@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Kendali Layar</string>
+    <string name="accessibility_service_label">Kendali Layar — Kontrol Sentuh &amp; Navigasi</string>
+    <string name="accessibility_service_description">Mengizinkan kendali jarak jauh untuk ketuk, geser, tekan lama, tombol navigasi, input teks, dan kunci layar.</string>
+    <string name="notif_channel_name">Layanan Kendali Jarak Jauh</string>
+    <string name="notif_channel_desc">Menampilkan status aktif proyeksi layar dan relai kendali terenkripsi.</string>
+    <string name="notif_title_active">Kendali Layar Aktif</string>
+    <string name="notif_text_relay">Relai terenkripsi siaga menerima perintah jarak jauh</string>
+    <string name="notif_text_projecting">Proyeksi layar &amp; relai terenkripsi sedang berjalan</string>
+    <string name="notif_action_stop">Hentikan</string>
+</resources>

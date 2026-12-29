@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDevice(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+             data.pairingCode is string && data.pairingCode.size() >= 6 && data.pairingCode.size() <= 16 &&
+             data.pairingCode.matches('^[A-Z0-9\\-]+$') &&
+             data.kdfSalt is string && data.kdfSalt.size() >= 16 && data.kdfSalt.size() <= 64 &&
+             data.authVerifier is string && data.authVerifier.size() >= 16 && data.authVerifier.size() <= 512 &&
+             data.online is bool &&
+             data.screenOn is bool &&
+             data.projectionActive is bool &&
+             data.accessibilityActive is bool &&
+             data.screenWidth is int && data.screenWidth >= 0 && data.screenWidth <= 10000 &&
+             data.screenHeight is int && data.screenHeight >= 0 && data.screenHeight <= 10000;
+    }
+
+    function isValidRelayFrame(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.seq is int && data.seq >= 0 &&
+             data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64 &&
+             data.payload is string && data.payload.size() >= 1 && data.payload.size() <= 750000 &&
+             data.width is int && data.width >= 0 && data.width <= 10000 &&
+             data.height is int && data.height >= 0 && data.height <= 10000;
+    }
+
+    function isValidCommand(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64 &&
+             data.payload is string && data.payload.size() >= 1 && data.payload.size() <= 16384 &&
+             data.status is string && data.status in ['pending', 'executed', 'failed'];
+    }
+
+    match /users/{userId}/devices/{deviceId} {
+      allow get: if isOwner(userId) && isValidId(deviceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       isValidDevice(incoming()) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'deviceName', 'pairingCode', 'kdfSalt', 'authVerifier',
+                         'online', 'screenOn', 'projectionActive', 'accessibilityActive',
+                         'screenWidth', 'screenHeight', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'deviceName', 'pairingCode', 'kdfSalt', 'authVerifier',
+                         'online', 'screenOn', 'projectionActive', 'accessibilityActive',
+                         'screenWidth', 'screenHeight', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       isValidDevice(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'deviceName', 'pairingCode', 'kdfSalt', 'authVerifier', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'online', 'screenOn', 'projectionActive', 'accessibilityActive',
+                           'screenWidth', 'screenHeight', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'deviceName', 'pairingCode', 'kdfSalt', 'authVerifier',
+                           'online', 'screenOn', 'projectionActive', 'accessibilityActive',
+                           'screenWidth', 'screenHeight', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(deviceId);
+
+      match /relay/{relayId} {
+        allow get: if isOwner(userId) && isValidId(deviceId) && isValidId(relayId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidId(relayId) &&
+                         isValidRelayFrame(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/devices/$(deviceId)) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'seq', 'iv', 'payload', 'width', 'height', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'seq', 'iv', 'payload', 'width', 'height', 'updatedAt'
+                         ]) &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidId(relayId) &&
+                         isValidRelayFrame(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'seq', 'iv', 'payload', 'width', 'height', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(deviceId) && isValidId(relayId);
+      }
+
+      match /commands/{commandId} {
+        allow get: if isOwner(userId) && isValidId(deviceId) && isValidId(commandId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidId(commandId) &&
+                         isValidCommand(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/devices/$(deviceId)) &&
+                         incoming().userId == userId &&
+                         incoming().status == 'pending' &&
+                         incoming().keys().hasAll([
+                           'userId', 'iv', 'payload', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'iv', 'payload', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         isValidId(deviceId) &&
+                         isValidId(commandId) &&
+                         isValidCommand(incoming()) &&
+                         existing().status == 'pending' &&
+                         incoming().status in ['executed', 'failed'] &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().iv == existing().iv &&
+                         incoming().payload == existing().payload &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(deviceId) && isValidId(commandId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kendali Layar",
+  "description": "Proyeksi layar dan kendali jarak jauh Android via web terenkripsi AES-256-GCM",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
