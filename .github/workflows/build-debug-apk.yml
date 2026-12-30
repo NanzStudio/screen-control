@@ -66,9 +66,15 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
-      - name: Ensure Gradle wrapper permissions
-        run: chmod +x gradlew
+      - name: Ensure Gradle wrapper and permissions
+        run: |
+          if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ] || [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 9.3.1
+          fi
+          chmod +x gradlew
 
       - name: Prepare debug keystore and env
         run: |
