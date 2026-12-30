@@ -81,6 +81,9 @@ jobs:
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
+          if [ ! -s "app/google-services.json" ] && [ -n "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" ]; then
+            echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | tr -d '\r\n' | base64 -d > app/google-services.json
+          fi
           if [ ! -s "debug.keystore" ]; then
             if [ -n "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" ]; then
               echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | tr -d '\r\n' | base64 -d > debug.keystore

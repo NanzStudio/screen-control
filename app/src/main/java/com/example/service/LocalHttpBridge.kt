@@ -1,5 +1,6 @@
 package com.example.service
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.example.R
@@ -175,24 +176,27 @@ class LocalHttpBridge(
     private const val TAG = "LocalHttpBridge"
     const val DEFAULT_PORT = 8765
 
+    @SuppressLint("DiscouragedApi")
+    private fun resolveGoogleServiceString(context: Context, name: String): String {
+      val resId = context.resources.getIdentifier(name, "string", context.packageName)
+      if (resId == 0) return ""
+      return runCatching { context.getString(resId) }.getOrDefault("")
+    }
+
     fun buildPreconfiguredHtml(context: Context, cryptoManager: CryptoManager): String {
       val template =
         context.assets.open("web_controller.html").bufferedReader().use { it.readText() }
       val config = cryptoManager.getStoredConfig()
+      val projectId = resolveGoogleServiceString(context, "project_id")
       val bootstrap =
         JSONObject().apply {
           put("deviceId", config.deviceId)
           put("pairingCode", config.pairingCode)
           put("databaseId", context.getString(R.string.firestore_database_id))
-          put("projectId", runCatching { context.getString(R.string.project_id) }.getOrDefault(""))
-          put("apiKey", runCatching { context.getString(R.string.google_api_key) }.getOrDefault(""))
-          put("appId", runCatching { context.getString(R.string.google_app_id) }.getOrDefault(""))
-          put(
-            "authDomain",
-            runCatching { context.getString(R.string.project_id) }
-              .getOrDefault("")
-              .let { if (it.isNotBlank()) "$it.firebaseapp.com" else "" },
-          )
+          put("projectId", projectId)
+          put("apiKey", resolveGoogleServiceString(context, "google_api_key"))
+          put("appId", resolveGoogleServiceString(context, "google_app_id"))
+          put("authDomain", if (projectId.isNotBlank()) "$projectId.firebaseapp.com" else "")
         }
       // Escape '<' to prevent breaking out of script context
       val safeJson = bootstrap.toString().replace("<", "\\u003c")
